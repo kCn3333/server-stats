@@ -33,6 +33,14 @@ class BadgeTests(unittest.TestCase):
         (scope / "cgroup.events").write_text("invalid")
         self.assertIsNone(running_containers(self.root))
 
+    def test_debian_badge_keeps_full_name_in_metrics(self):
+        metrics = dict(os="Debian GNU/Linux 13", hostname="oracle",
+                       cpu={"percent": 1}, ram={"percent": 2},
+                       temperature={"cpu_avg": 30}, uptime_human="1d 0h 0m")
+        svg = ElementTree.fromstring(render_svg(metrics))
+        self.assertEqual(svg.find("{*}text").text, "OS: Debian 13")
+        self.assertEqual(metrics["os"], "Debian GNU/Linux 13")
+
     def test_header(self):
         metrics = dict(cpu={"percent": 1}, ram={"percent": 2},
                        temperature={"cpu_avg": 30}, uptime_human="1d 0h 0m")

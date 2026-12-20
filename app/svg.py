@@ -18,7 +18,8 @@ def render_svg(metrics: dict) -> str:
     temp_color = get_status_color(temp, 55, 75)
     uptime = metrics["uptime_human"]
 
-    host_os = label(metrics.get("os"), 17)
+    os_name = metrics.get("os") or ""
+    host_os = label(os_name.replace("Debian GNU/Linux", "Debian", 1), 17)
     hostname = label(metrics.get("hostname"), 14)
     running = metrics.get("docker", {}).get("running")
     docker = running if running is not None else "—"
