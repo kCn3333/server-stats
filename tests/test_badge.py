@@ -40,6 +40,8 @@ class BadgeTests(unittest.TestCase):
         metrics.update(os="A&B", hostname="<server>" * 4, docker={"running": 0})
         svg = ElementTree.fromstring(render_svg(metrics))
         self.assertEqual(svg.get("viewBox"), "0 0 460 112")
+        icon = svg.find("{*}g[@id='docker-icon']")
+        self.assertIsNotNone(icon.find("{*}path"))
         header = svg.findall("{*}text")
         self.assertEqual(header[0].text, "OS: A&B")
         self.assertEqual(len(header[1].text), 14)
