@@ -38,8 +38,21 @@ class BadgeTests(unittest.TestCase):
                        cpu={"percent": 1}, ram={"percent": 2},
                        temperature={"cpu_avg": 30}, uptime_human="1d 0h 0m")
         svg = ElementTree.fromstring(render_svg(metrics))
-        self.assertEqual(svg.find("{*}text").text, "OS: Debian 13")
+        self.assertEqual("".join(svg.find("{*}text").itertext()), "OS: Debian 13")
+        icon = svg.find("{*}g[@id='os-icon']")
+        self.assertIsNotNone(icon.find("{*}path"))
+        self.assertEqual(icon.get("fill"), svg.find("{*}text").get("fill"))
         self.assertEqual(metrics["os"], "Debian GNU/Linux 13")
+
+    def test_distribution_icons(self):
+        metrics = dict(cpu={"percent": 1}, ram={"percent": 2},
+                       temperature={"cpu_avg": 30}, uptime_human="1d 0h 0m")
+        icons = set()
+        for name in ("Debian 13", "Ubuntu 26.04", "Arch Linux", "Fedora 45", "Unknown"):
+            svg = ElementTree.fromstring(render_svg(dict(metrics, os=name)))
+            self.assertEqual("".join(svg.find("{*}text").itertext()), f"OS: {name}")
+            icons.add(ElementTree.tostring(svg.find("{*}g[@id='os-icon']")))
+        self.assertEqual(len(icons), 5)
 
     def test_header(self):
         metrics = dict(cpu={"percent": 1}, ram={"percent": 2},
@@ -52,7 +65,7 @@ class BadgeTests(unittest.TestCase):
         self.assertIsNotNone(icon.find("{*}path"))
         header = svg.findall("{*}text")
         self.assertEqual(icon.get("fill"), header[2].get("fill"))
-        self.assertEqual(header[0].text, "OS: A&B")
+        self.assertEqual("".join(header[0].itertext()), "OS: A&B")
         self.assertEqual(len(header[1].text), 14)
         self.assertTrue(header[1].text.endswith("…"))
         self.assertIn("Docker: 0", "".join(header[2].itertext()))
