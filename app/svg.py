@@ -24,7 +24,7 @@ def render_svg(metrics: dict) -> str:
     docker = running if running is not None else "—"
 
     # Reserve one monospace cell per digit to keep the icon beside the label.
-    icon_x = 440 - 29 - 7 * len(f"Docker: {docker}")
+    icon_x = 440 - 17 - 7 * len(f"Docker: {docker}")
 
     font_stack = "Consolas, 'Liberation Mono', Menlo, Courier, monospace"
 
@@ -40,7 +40,7 @@ def render_svg(metrics: dict) -> str:
       
       <text x="20" y="20" fill="#8b949e" font-size="11">OS: {host_os}</text>
       <text x="230" y="20" text-anchor="middle" fill="#8b949e" font-size="14" font-weight="bold">{hostname}</text>
-      <g id="docker-icon" transform="translate({icon_x}, 8)" fill="#2496ed" aria-hidden="true">
+      <g id="docker-icon" transform="translate({icon_x}, 11) scale(0.625)" fill="#8b949e" aria-hidden="true">
         <path d="M10 0h2.5v2.5H10z M4 3h2.5v2.5H4z M7 3h2.5v2.5H7z M10 3h2.5v2.5H10z
                  M1 6h2.5v2.5H1z M4 6h2.5v2.5H4z M7 6h2.5v2.5H7z M10 6h2.5v2.5H10z M13 6h2.5v2.5H13z"/>
         <path d="M0 9h15.5q2 0 3-1.1Q17 6 18 3.5q2.5 1.1 2.8 3.3Q22 6.4 24 7q-1 2.6-4.4 2.6

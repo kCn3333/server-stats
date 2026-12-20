@@ -43,6 +43,7 @@ class BadgeTests(unittest.TestCase):
         icon = svg.find("{*}g[@id='docker-icon']")
         self.assertIsNotNone(icon.find("{*}path"))
         header = svg.findall("{*}text")
+        self.assertEqual(icon.get("fill"), header[2].get("fill"))
         self.assertEqual(header[0].text, "OS: A&B")
         self.assertEqual(len(header[1].text), 14)
         self.assertTrue(header[1].text.endswith("…"))
