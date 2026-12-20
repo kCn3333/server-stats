@@ -8,6 +8,9 @@ services:
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /etc/hostname:/host/etc/hostname:ro
+      - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
     security_opt:
       - no-new-privileges:true
     environment:

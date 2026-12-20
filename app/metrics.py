@@ -3,6 +3,8 @@ import os
 import time
 from datetime import timedelta
 
+from app.host import host_identity, running_containers
+
 PROCFS = os.getenv("PROCFS_PATH", "/proc")
 psutil.PROCFS_PATH = PROCFS
 
@@ -37,7 +39,12 @@ def get_cpu_temp_avg():
 def collect_metrics():
     uptime_sec, uptime_human = get_uptime()
 
+    host_os, hostname = host_identity()
+
     return {
+        "os": host_os,
+        "hostname": hostname,
+        "docker": {"running": running_containers()},
         "uptime_seconds": uptime_sec,
         "uptime_human": uptime_human,
         "cpu": {

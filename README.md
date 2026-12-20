@@ -9,6 +9,7 @@
 ## Features
 
 - Exposes basic host metrics via HTTP:
+  - host OS, hostname and running Docker container count
   - uptime
   - CPU usage & load
   - RAM usage
@@ -30,6 +31,9 @@ Example badge usage:
 JSON:
 ```json
 {
+    "os": "Ubuntu 26.04",
+    "hostname": "server",
+    "docker": {"running": 12},
     "uptime_seconds": 1064790,
     "uptime_human": "12d 7h 46m",
     "cpu": {
@@ -50,7 +54,7 @@ JSON:
 ## Design goals
 - Minimal CPU & memory usage
 - No agents, no background loops
-- Read-only access to host (`/proc`, `/sys`)
+- Read-only access to host (`/proc`, `/sys`, `/etc/os-release`, `/etc/hostname`)
 - Edge-cached via Cloudflare (`s-maxage=15`)
 - Restricted CORS (suffix-based, configurable)
 
@@ -70,9 +74,22 @@ services:
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /etc/hostname:/host/etc/hostname:ro
+      - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
     environment:
       ALLOWED_CORS_SUFFIX: ".domain.com"
 ```
+
+The header publishes the host OS and static hostname on both endpoints.
+Add the three new read-only mounts above when upgrading. Missing values
+appear as `—` in the SVG and `null` in JSON.
+
+The Docker count uses cgroup v2 with the default rootful systemd layout
+(`system.slice/docker-<id>.scope`). It counts populated, unfrozen scopes,
+including this service. No Docker socket is required. Rootless Docker,
+custom cgroup parents and other drivers are unsupported and can result
+in missing or incomplete counts.
 
 ## License
 MIT
